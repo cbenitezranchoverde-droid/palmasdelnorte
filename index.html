@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4a2b">
+<title>Palmas del Norte | Cotizador de Terrenos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      esm: { 950:'#0a3320', 900:'#0f4a2b', 800:'#14633a', 700:'#1a7d49', 600:'#1e8a4c' },
+      lima: '#8dc63f',
+      oro: { DEFAULT:'#f2b01e', dark:'#d9961a', soft:'#fdf3d6' }
+    },
+    fontFamily: { serif:['"Playfair Display"','serif'], sans:['Montserrat','system-ui','sans-serif'], script:['"Dancing Script"','cursive'] }
+  } }
+}
+</script>
+<style>
+  html { -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Montserrat', system-ui, sans-serif; }
+  /*
+    FONDO: coloca junto a este archivo una imagen llamada "fondo.jpg" (la foto del flyer sin textos)
+    y "logo.jpg" (el logo). Si no existen, se usa un degradado y un logo vectorial de respaldo.
+  */
+  #bg {
+    position: fixed; inset: 0; z-index: -2;
+    background-image: url('fondo.jpg'), linear-gradient(180deg, #bfe3f6 0%, #e4f3ee 55%, #fdf6e3 100%);
+    background-size: min(100%, 1100px) auto, 100% 100%; background-position: center bottom, center; background-repeat: no-repeat;
+  }
+  #bgOverlay {
+    position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,0) 60%);
+  }
+  .glass { background: rgba(255,255,255,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .screen { display: none; animation: rise .45s ease both; }
+  .screen.active { display: block; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .opt { transition: all .18s ease; }
+  .opt.on { border-color: #0f4a2b; background: #0f4a2b; color: #fff; box-shadow: 0 8px 20px -8px rgba(15,74,43,.6); }
+  .chip.on { background: #0f4a2b; color: #fff; border-color: #0f4a2b; }
+  .btn-main:disabled { background: #cfd8d3; color: #8a9a92; cursor: not-allowed; box-shadow: none; }
+  .btn-main:not(:disabled):active { transform: scale(.985); }
+  input:focus { outline: none; }
+  .gold-line { height: 3px; width: 56px; background: linear-gradient(90deg,#f2b01e,#fbd56a); border-radius: 3px; }
+</style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased">
+<div id="bg"></div><div id="bgOverlay"></div>
+
+<main class="mx-auto w-full max-w-md px-4 pb-10 pt-6 sm:max-w-lg">
+
+  <!-- Logo -->
+  <header class="mb-5 flex flex-col items-center">
+    <div class="rounded-2xl bg-white/90 px-5 py-3 shadow-lg shadow-esm-900/10">
+      <img id="logoImg" src="logo.jpg" alt="Palmas del Norte - Urbanización" class="h-24 w-auto" onerror="this.style.display='none';document.getElementById('logoSvg').style.display='block'">
+      <svg id="logoSvg" style="display:none" class="h-24 w-auto" viewBox="0 0 300 130" xmlns="http://www.w3.org/2000/svg" aria-label="Palmas del Norte">
+        <rect x="8" y="10" width="26" height="82" fill="#1e8a4c"/>
+        <rect x="34" y="4" width="26" height="88" fill="#8dc63f"/>
+        <g stroke="#fff" stroke-width="3" stroke-linecap="round">
+          <line x1="34" y1="30" x2="12" y2="18"/><line x1="34" y1="30" x2="56" y2="18"/>
+          <line x1="34" y1="30" x2="10" y2="34"/><line x1="34" y1="30" x2="58" y2="34"/>
+          <line x1="34" y1="30" x2="34" y2="8"/><line x1="34" y1="30" x2="34" y2="86"/>
+        </g>
+        <path d="M0 102 Q 60 78 130 106 Q 170 118 215 100 Q 160 126 100 118 Q 40 112 0 102Z" fill="#f2b01e"/>
+        <text x="70" y="40" font-family="Montserrat,sans-serif" font-size="36" fill="#1e8a4c">PALMAS</text>
+        <text x="70" y="64" font-family="Montserrat,sans-serif" font-size="13" fill="#0f4a2b">DEL</text>
+        <text x="96" y="88" font-family="Montserrat,sans-serif" font-size="40" fill="#1e8a4c">NORTE</text>
+        <text x="136" y="112" font-family="Montserrat,sans-serif" font-size="11" letter-spacing="3" fill="#6b7f75">URBANIZACIÓN</text>
+      </svg>
+    </div>
+  </header>
+
+  <!-- Progreso -->
+  <div class="mb-4 flex items-center justify-center gap-2" aria-hidden="true">
+    <span id="dot1" class="h-1.5 w-10 rounded-full bg-oro transition-all"></span>
+    <span id="dot2" class="h-1.5 w-10 rounded-full bg-white/70 transition-all"></span>
+    <span id="dot3" class="h-1.5 w-10 rounded-full bg-white/70 transition-all"></span>
+  </div>
+
+  <!-- PANTALLA 1 -->
+  <section id="s1" class="screen active">
+    <div class="glass rounded-3xl p-6 shadow-xl shadow-esm-900/15">
+      <p class="font-script text-2xl text-esm-700">Bienvenido</p>
+      <h1 class="mt-1 font-serif text-3xl font-semibold leading-tight text-esm-900">Tu nuevo comienzo, en el lugar perfecto.</h1>
+      <div class="gold-line mt-4"></div>
+      <p class="mt-4 text-sm leading-relaxed text-slate-600">Cuéntanos un poco sobre ti y en menos de un minuto te mostraremos los terrenos de <b class="text-esm-900">Palmas del Norte</b> que mejor se ajustan a ti.</p>
+
+      <label for="nombre" class="mt-6 block text-xs font-semibold uppercase tracking-wider text-esm-800">Nombre completo <span class="text-oro-dark">*</span></label>
+      <input id="nombre" type="text" autocomplete="name" placeholder="Ej. María Fernanda Rojas"
+        class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base shadow-sm focus:border-esm-700 focus:ring-2 focus:ring-esm-700/20">
+
+      <p class="mt-6 text-xs font-semibold uppercase tracking-wider text-esm-800">¿Por qué motivo estás buscando un terreno? <span class="text-oro-dark">*</span></p>
+      <div id="motivos" class="mt-2 grid grid-cols-1 gap-2.5">
+        <button type="button" data-v="Vivienda propia" class="opt rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-left text-sm font-medium">🏡&nbsp; Vivienda propia</button>
+        <button type="button" data-v="Inversión / Plusvalía" class="opt rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-left text-sm font-medium">📈&nbsp; Inversión / Plusvalía</button>
+        <button type="button" data-v="Construcción comercial" class="opt rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-left text-sm font-medium">🏢&nbsp; Construcción comercial</button>
+        <button type="button" data-v="Otro" class="opt rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-left text-sm font-medium">✨&nbsp; Otro</button>
+      </div>
+
+      <div id="bloqueOtro" class="mt-4 hidden">
+        <label for="otro" class="block text-xs font-semibold uppercase tracking-wider text-esm-800">Cuéntanos cuál es tu motivo de compra <span class="text-oro-dark">*</span></label>
+        <textarea id="otro" rows="2" maxlength="200" placeholder="Ej. Quiero construir un taller para mi negocio familiar"
+          class="mt-2 w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base shadow-sm focus:border-esm-700 focus:ring-2 focus:ring-esm-700/20"></textarea>
+      </div>
+
+      <button id="go1" disabled class="btn-main mt-7 w-full rounded-xl bg-esm-900 py-4 text-sm font-semibold uppercase tracking-widest text-white shadow-lg shadow-esm-900/30 transition">Continuar</button>
+      <p class="mt-3 text-center text-[11px] text-slate-400">Completa ambos campos para continuar</p>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2 -->
+  <section id="s2" class="screen">
+    <div class="glass rounded-3xl p-6 shadow-xl shadow-esm-900/15">
+      <button id="back2" class="mb-3 text-xs font-semibold text-esm-700">← Volver</button>
+      <h2 class="font-serif text-2xl font-semibold text-esm-900">Hola, <span id="saludo"></span></h2>
+      <div class="gold-line mt-3"></div>
+
+      <p class="mt-5 text-xs font-semibold uppercase tracking-wider text-esm-800">¿Cómo planeas realizar tu compra? <span class="text-oro-dark">*</span></p>
+      <div class="mt-2 grid grid-cols-2 gap-3" id="modalidades">
+        <button type="button" data-v="Al Contado" class="opt rounded-2xl border border-slate-200 bg-white px-3 py-5 text-center">
+          <span class="block text-2xl">💵</span><span class="mt-1 block text-sm font-semibold">Al Contado</span>
+        </button>
+        <button type="button" data-v="Crédito Directo" class="opt rounded-2xl border border-slate-200 bg-white px-3 py-5 text-center">
+          <span class="block text-2xl">🤝</span><span class="mt-1 block text-sm font-semibold">Crédito Directo</span>
+        </button>
+      </div>
+
+      <div id="bloqueMonto" class="mt-6 hidden">
+        <label id="lblMonto" for="monto" class="block text-xs font-semibold uppercase tracking-wider text-esm-800"></label>
+        <div class="mt-2 flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm focus-within:border-esm-700 focus-within:ring-2 focus-within:ring-esm-700/20">
+          <span class="bg-oro-soft px-4 py-3.5 text-sm font-bold text-oro-dark">$us</span>
+          <input id="monto" type="text" inputmode="numeric" placeholder="0" class="w-full px-4 py-3.5 text-lg font-semibold">
+        </div>
+        <p id="hintMonto" class="mt-2 text-xs leading-relaxed text-slate-500"></p>
+      </div>
+
+      <button id="go2" disabled class="btn-main mt-7 w-full rounded-xl bg-esm-900 py-4 text-sm font-semibold uppercase tracking-widest text-white shadow-lg shadow-esm-900/30 transition">Ver mis opciones</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA 3 -->
+  <section id="s3" class="screen">
+    <div class="glass rounded-3xl p-5 shadow-xl shadow-esm-900/15">
+      <button id="back3" class="mb-3 text-xs font-semibold text-esm-700">← Cambiar datos</button>
+      <p class="font-script text-2xl text-esm-700">Tus opciones en Palmas del Norte</p>
+      <h2 id="tituloRes" class="font-serif text-2xl font-semibold leading-tight text-esm-900"></h2>
+      <div class="gold-line mt-3"></div>
+      <div id="aviso" class="mt-4"></div>
+      <div id="cards" class="mt-4 space-y-4"></div>
+      <p class="mt-5 text-center text-[11px] leading-relaxed text-slate-400">Valores referenciales en dólares americanos. La cotización oficial está sujeta a disponibilidad y confirmación de nuestro equipo comercial.</p>
+    </div>
+
+    <div class="mt-6 rounded-2xl bg-esm-900 p-5 text-center text-white shadow-xl">
+      <p class="font-serif text-xl">Palmas del Norte</p>
+      <p class="mt-1 text-sm text-white/80">Más que un lugar, <b class="text-lima">es tu futuro.</b></p>
+      <p class="mt-3 text-xs text-white/60">Construye hoy la vida que sueñas.</p>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="pointer-events-none fixed inset-x-0 bottom-6 z-50 mx-auto hidden w-[90%] max-w-sm rounded-xl bg-esm-950 px-4 py-3 text-center text-sm font-medium text-white shadow-2xl"></div>
+
+<script>
+(() => {
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxR327sDXNjMUacLb01iwoGSewy5rgZvAeHxN_5R21o1eM8kR5vKUFKfCBFwe1aEp3d/exec";
+  const WA_NUMBER = "59168935164";
+
+  // Tarifario oficial
+  const PLANES = [
+    { m2: 210, contado: 21000, creditos: [
+      { anios: 3, inicial: 2205,    mensual: 428.75, posesion: 4410,  total: 26460 },
+      { anios: 5, inicial: 2677.5,  mensual: 312.38, posesion: 5355,  total: 32130 },
+      { anios: 7, inicial: 3150,    mensual: 262.5,  posesion: 6300,  total: 37800 } ]},
+    { m2: 240, contado: 24000, creditos: [
+      { anios: 3, inicial: 2520, mensual: 490,   posesion: 5040, total: 30240 },
+      { anios: 5, inicial: 3060, mensual: 357,   posesion: 6120, total: 36720 },
+      { anios: 7, inicial: 3600, mensual: 300,   posesion: 7200, total: 43200 } ]},
+    { m2: 300, contado: 30000, creditos: [
+      { anios: 3, inicial: 3150, mensual: 612.5,  posesion: 6300, total: 37800 },
+      { anios: 5, inicial: 3825, mensual: 446.25, posesion: 7650, total: 45900 },
+      { anios: 7, inicial: 4500, mensual: 375,    posesion: 9000, total: 54000 } ]},
+    { m2: 360, contado: 36000, creditos: [
+      { anios: 3, inicial: 3780, mensual: 735,   posesion: 7560,  total: 45360 },
+      { anios: 5, inicial: 4590, mensual: 535.5, posesion: 9180,  total: 55080 },
+      { anios: 7, inicial: 5400, mensual: 450,   posesion: 10800, total: 64800 } ]}
+  ];
+  const MIN_CONTADO = PLANES[0].contado;
+  const MIN_INICIAL = PLANES[0].creditos[0].inicial;
+
+  const $ = id => document.getElementById(id);
+  const S = { nombre: '', motivo: '', otro: '', modalidad: '', monto: 0, items: [], sel: {}, enviados: {} };
+
+  const fmtNum = n => n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
+                       .replace(/,/g, '_').replace('.', ',').replace(/_/g, '.');
+  const usd = n => '$us ' + fmtNum(n);
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), 3200);
+  }
+
+  function goTo(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $('s' + n).classList.add('active');
+    [1, 2, 3].forEach(i => { const d = $('dot' + i); d.classList.toggle('bg-oro', i <= n); d.classList.toggle('bg-white/70', i > n); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- Pantalla 1 ---------- */
+  function check1() {
+    S.nombre = $('nombre').value.trim();
+    S.otro = $('otro').value.trim();
+    const motivoOk = S.motivo && (S.motivo !== 'Otro' || S.otro.length >= 3);
+    $('go1').disabled = !(S.nombre.length >= 3 && motivoOk);
+  }
+  const motivoTxt = () => S.motivo === 'Otro' ? 'Otro: ' + S.otro : S.motivo;
+  $('nombre').addEventListener('input', check1);
+  $('otro').addEventListener('input', check1);
+  $('motivos').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.motivo = b.dataset.v;
+    $('bloqueOtro').classList.toggle('hidden', S.motivo !== 'Otro');
+    if (S.motivo === 'Otro') setTimeout(() => $('otro').focus(), 50);
+    [...$('motivos').children].forEach(c => c.classList.toggle('on', c === b));
+    check1();
+  });
+  $('go1').addEventListener('click', () => {
+    $('saludo').textContent = S.nombre.split(' ')[0];
+    goTo(2);
+  });
+
+  /* ---------- Pantalla 2 ---------- */
+  function check2() { $('go2').disabled = !(S.modalidad && S.monto > 0); }
+  function setModalidad(m) {
+    S.modalidad = m;
+    [...$('modalidades').children].forEach(c => c.classList.toggle('on', c.dataset.v === m));
+    $('bloqueMonto').classList.remove('hidden');
+    if (m === 'Al Contado') {
+      $('lblMonto').textContent = '¿Cuál es tu presupuesto total disponible en dólares ($us)?';
+      $('hintMonto').textContent = 'Es el monto total con el que cuentas para pagar el terreno.';
+    } else {
+      $('lblMonto').textContent = '¿Con cuánto dispones para tu Cuota Inicial en dólares ($us)?';
+      $('hintMonto').textContent = 'Importante: no es el valor total del terreno, sino el monto de entrada que podrías pagar al inicio.';
+    }
+    check2();
+  }
+  $('modalidades').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setModalidad(b.dataset.v); });
+  $('monto').addEventListener('input', e => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
+    S.monto = digits ? parseInt(digits, 10) : 0;
+    e.target.value = digits ? S.monto.toLocaleString('en-US').replace(/,/g, '.') : '';
+    check2();
+  });
+  $('back2').addEventListener('click', () => goTo(1));
+  $('go2').addEventListener('click', () => { showResults(true); });
+  $('back3').addEventListener('click', () => goTo(2));
+
+  /* ---------- Lógica de recomendación ---------- */
+  function buildItems() {
+    const m = S.monto; S.items = []; let aviso = '';
+    if (S.modalidad === 'Al Contado') {
+      if (m < MIN_CONTADO) {
+        const cap = PLANES.map(p => ({ m2: p.m2, c: p.creditos.filter(c => c.inicial <= m) })).filter(x => x.c.length);
+        const detalle = m >= MIN_INICIAL
+          ? `Con ${usd(m)} como <b>cuota inicial</b> podrías acceder a un terreno de ${cap.map(x => x.m2 + ' m²').join(', ')} con Crédito Directo.`
+          : `Con Crédito Directo la cuota inicial más baja es de <b>${usd(MIN_INICIAL)}</b> (terreno de 210 m²).`;
+        aviso = `<div class="rounded-2xl border border-oro/50 bg-oro-soft p-4">
+          <p class="text-sm font-semibold text-esm-900">Tu presupuesto está por debajo del terreno al contado más accesible (${usd(MIN_CONTADO)}).</p>
+          <p class="mt-2 text-sm text-slate-700">${detalle}</p>
+          <button id="swCred" class="mt-3 w-full rounded-xl bg-esm-900 py-3 text-xs font-semibold uppercase tracking-widest text-white">Ver planes con Crédito Directo</button></div>`;
+        S.items = [];
+      } else {
+        const fits = PLANES.filter(p => p.contado <= m);
+        fits.forEach((p, i) => S.items.push({ plan: p, tag: i === fits.length - 1 ? 'Mejor ajuste a tu presupuesto' : '' }));
+        const next = PLANES.find(p => p.contado > m);
+        if (next) S.items.push({ plan: next, tag: 'Un paso más', falta: next.contado - m });
+      }
+    } else {
+      const el = PLANES.map(p => ({ plan: p, elig: p.creditos.filter(c => c.inicial <= m) })).filter(x => x.elig.length);
+      if (!el.length) {
+        const base = PLANES[0];
+        aviso = `<div class="rounded-2xl border border-oro/50 bg-oro-soft p-4">
+          <p class="text-sm font-semibold text-esm-900">Tu cuota inicial de ${usd(m)} es menor a la mínima (${usd(MIN_INICIAL)}).</p>
+          <p class="mt-1 text-sm text-slate-700">Te mostramos nuestra opción base de 210 m². Te faltarían ${usd(MIN_INICIAL - m)} para la entrada. Un asesor puede orientarte.</p></div>`;
+        S.items = [{ plan: base, elig: [base.creditos[0]], tag: 'Opción base', base: true }];
+      } else {
+        el.forEach((x, i) => S.items.push({ plan: x.plan, elig: x.elig, tag: i === el.length - 1 ? 'Mejor ajuste a tu presupuesto' : '' }));
+      }
+    }
+    S.items.forEach(it => {
+      if (it.elig) {
+        const cur = S.sel[it.plan.m2];
+        if (!it.elig.some(c => c.anios === cur)) {
+          const pref = it.elig.find(c => c.anios === 5) || it.elig[0];
+          S.sel[it.plan.m2] = pref.anios;
+        }
+      }
+    });
+    return aviso;
+  }
+
+  function selectedCredit(it) { return it.elig.find(c => c.anios === S.sel[it.plan.m2]); }
+
+  function payload(it) {
+    const base = { nombre: S.nombre, motivo: motivoTxt(), modalidad: S.modalidad, presupuesto: S.monto };
+    if (!it) return { ...base, superficie: 'Sin plan disponible', pagoInicial: 0, mensualidad: 0, plazo: '-' };
+    if (S.modalidad === 'Al Contado')
+      return { ...base, superficie: it.plan.m2 + ' m²', pagoInicial: it.plan.contado, mensualidad: 0, plazo: 'Contado' };
+    const c = selectedCredit(it);
+    return { ...base, superficie: it.plan.m2 + ' m²', pagoInicial: c.inicial, mensualidad: c.mensual, plazo: c.anios + ' años' };
+  }
+
+  function enviar(data) {
+    try {
+      fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }).catch(() => {});
+    } catch (e) { /* silencioso */ }
+  }
+
+  /* ---------- Pantalla 3 ---------- */
+  function row(label, value, strong) {
+    return `<div class="rounded-xl ${strong ? 'bg-esm-900 text-white' : 'bg-slate-50'} px-3 py-2.5">
+      <p class="text-[10px] font-semibold uppercase tracking-wider ${strong ? 'text-lima' : 'text-slate-400'}">${label}</p>
+      <p class="mt-0.5 text-sm font-bold ${strong ? 'text-white' : 'text-esm-900'}">${value}</p></div>`;
+  }
+
+  function renderCards() {
+    $('cards').innerHTML = S.items.map((it, idx) => {
+      const tag = it.tag ? `<span class="rounded-full ${it.falta ? 'bg-slate-100 text-slate-500' : 'bg-oro text-esm-950'} px-3 py-1 text-[10px] font-bold uppercase tracking-wider">${it.tag}</span>` : '<span></span>';
+      const m2 = `<div class="flex items-start justify-between">
+        <div><p class="font-serif text-4xl font-semibold leading-none text-esm-900">${it.plan.m2}<span class="ml-1 text-lg">m²</span></p>
+        <p class="mt-1 text-[11px] uppercase tracking-widest text-slate-400">Superficie</p></div>${tag}</div>`;
+      let body = '';
+      if (S.modalidad === 'Al Contado') {
+        body = `<div class="mt-4 grid grid-cols-2 gap-2">${row('Precio al contado', usd(it.plan.contado), true)}${row('Modalidad', 'Pago único')}</div>`
+             + (it.falta ? `<p class="mt-3 text-xs text-slate-500">Te faltarían ${usd(it.falta)} para esta opción.</p>` : '');
+      } else {
+        const chips = it.elig.map(c => `<button type="button" data-act="term" data-i="${idx}" data-a="${c.anios}" class="chip rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold ${c.anios === S.sel[it.plan.m2] ? 'on' : ''}">${c.anios} años</button>`).join('');
+        const c = selectedCredit(it);
+        body = `<p class="mt-4 text-[10px] font-semibold uppercase tracking-wider text-esm-800">Plazo del crédito</p>
+          <div class="mt-2 flex flex-wrap gap-2">${chips}</div>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            ${row('Cuota inicial', usd(c.inicial))}${row('Mensualidad', usd(c.mensual))}
+            ${row('Cuota de posesión', usd(c.posesion))}${row('Precio total', usd(c.total), true)}
+          </div>
+          <p class="mt-2 text-[11px] text-slate-400">Precio al contado de referencia: ${usd(it.plan.contado)}</p>`;
+      }
+      const ctas = `<div class="mt-4 grid gap-2">
+        <button type="button" data-act="req" data-i="${idx}" class="rounded-xl bg-esm-900 py-3.5 text-xs font-semibold uppercase tracking-widest text-white shadow-md shadow-esm-900/25">${S.enviados['c' + idx] ? '✓ Solicitud enviada' : 'Solicitar cotización oficial'}</button>
+        <button type="button" data-act="wa" data-i="${idx}" class="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 text-xs font-semibold uppercase tracking-widest text-white shadow-md">
+          <svg viewBox="0 0 32 32" class="h-4 w-4 fill-current"><path d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.3.6 4.4 1.7 6.3L3 29l7.4-2c1.8 1 3.800 1.500 5.900 1.500 6.900 0 12.500-5.600 12.500-12.500S23 3 16 3zm0 22.800c-1.900 0-3.700-.5-5.200-1.400l-.4-.2-4.400 1.200 1.200-4.300-.3-.4a10.200 10.200 0 0 1-1.600-5.500C5.300 9.900 10.100 5.200 16 5.200s10.700 4.700 10.700 10.500S21.900 25.800 16 25.800zm5.800-7.600c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7.100a8.600 8.600 0 0 1-4.300-3.700c-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400s-1.200 1.200-1.200 2.800 1.200 3.300 1.400 3.500 2.400 3.700 5.800 5.100c2.200.9 3 .9 4 .8.600-.1 1.900-.8 2.200-1.500s.3-1.400.2-1.500-.3-.2-.6-.4z"/></svg>
+          Contactar por WhatsApp</button></div>`;
+      return `<article class="rounded-2xl border ${it.tag && !it.falta ? 'border-oro/60' : 'border-slate-200'} bg-white p-5 shadow-md shadow-esm-900/5">${m2}${body}${ctas}</article>`;
+    }).join('');
+  }
+
+  function showResults(auto) {
+    const aviso = buildItems();
+    $('tituloRes').textContent = S.modalidad === 'Al Contado'
+      ? `Presupuesto: ${usd(S.monto)}`
+      : `Cuota inicial disponible: ${usd(S.monto)}`;
+    $('aviso').innerHTML = aviso;
+    const sw = $('swCred');
+    if (sw) sw.addEventListener('click', () => { S.modalidad = 'Crédito Directo'; setModalidad('Crédito Directo'); showResults(true); });
+    S.enviados = {};
+    renderCards();
+    goTo(3);
+    if (auto) enviar(payload(S.items[0]));   // Envío automático al mostrar resultados
+  }
+
+  $('cards').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const idx = +b.dataset.i, it = S.items[idx], act = b.dataset.act;
+    if (act === 'term') { S.sel[it.plan.m2] = +b.dataset.a; S.enviados['c' + idx] = false; renderCards(); }
+    if (act === 'req') { enviar(payload(it)); S.enviados['c' + idx] = true; renderCards(); toast('¡Solicitud enviada! Un asesor se comunicará contigo.'); }
+    if (act === 'wa') {
+      const p = payload(it);
+      const det = S.modalidad === 'Al Contado' ? 'al contado' : `a crédito directo (${p.plazo})`;
+      const msg = `Hola, soy ${S.nombre}. Me interesa el terreno de ${it.plan.m2} m² ${det} en Palmas del Norte. Lo busco para: ${motivoTxt()}. Quisiera recibir la cotización oficial.`;
+      enviar(p);
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+  });
+})();
+</script>
+</body>
+</html>
